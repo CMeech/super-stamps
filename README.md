@@ -4,6 +4,36 @@ SuperStamps is a digital loyalty card application based on [SvelteKit Omakase](h
 
 Cloudflare D1 is the application database for operational data and Better Auth. The verification commands below use local D1 in Docker. See the [technology stack](docs/TECH_STACK.md#4-cloudflare-edge-deployment--required-future-work).
 
+## Develop locally
+
+Start the Vite dev server and apply the local D1 migrations from a fresh checkout.
+
+```sh
+docker compose up -d --build --wait
+docker compose exec dev pnpm db:seed
+```
+
+Open [http://localhost:5173](http://localhost:5173). Use the exact hostname so the browser, Vite, and Better Auth share the same origin. See local-fixture file for initial account credentials. The fixture only sets up the local app DB. External providers require separate configuration.
+
+Source edits are shared with the container. Svelte component edits appear in the browser and a server edit appears on the next request. With the page open, run `docker compose restart dev` and check that the WebSocket reconnects. D1 data survives restarts and `docker compose down`.
+
+Apply newly added migrations with `docker compose exec dev pnpm db:migrate`. For a clean baseline, run the commands below. The volume removal discards this Compose project's local D1 data, dependencies, and generated files.
+
+```sh
+docker compose down --volumes
+docker compose up -d --wait
+docker compose exec dev pnpm db:seed
+```
+
+Run the localhost browser smoke test inside the development container. Install Chromium and its system dependencies once per container.
+
+```sh
+docker compose exec dev pnpm exec playwright install --with-deps chromium
+docker compose exec -e PLAYWRIGHT_LOCAL_DEV=1 dev pnpm test:e2e
+```
+
+For host-native development with the versions pinned in `package.json`, copy `.env.example` to `.env` and fill in a local-only `BETTER_AUTH_SECRET` of at least 32 characters. Use the same localhost origin, run `pnpm install --frozen-lockfile` and `pnpm db:migrate`, then run `pnpm dev --strictPort`. Run `pnpm db:seed` from another terminal after Vite is ready.
+
 ## Verify in Docker
 
 From the project directory, build the image and run the type check and Cloudflare Worker build.

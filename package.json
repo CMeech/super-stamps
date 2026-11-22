@@ -21,6 +21,7 @@
     "worker:types": "mkdir -p .wrangler && wrangler types .wrangler/worker-env.d.ts",
     "db:generate": "drizzle-kit generate --config drizzle-d1.config.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:seed": "node scripts/seed-local.mjs",
     "db:clear": "wrangler d1 execute DB --local --command 'DELETE FROM user; DELETE FROM verification;'"
   },
   "devDependencies": {
