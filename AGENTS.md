@@ -29,6 +29,7 @@
 - Password-backed sensitive routes and remote forms use `requireChallenge('/return-path')` before the operation. Do not duplicate current-password fields in those forms.
 - Forms can call `await checkRateLimit(issue.field)` and use `useRemoteForm`, `.preflight(schema)`, and `useFormValidation` for client-side usage
 - Use Drizzle ORM only. Models live in `#models`, queries live in `#queries`. db connection is the default export in `#lib/server/database.ts`.
+- Prefer index-backed D1 read queries wherever practical. Reuse or add indexes that match common filters, joins, and sort orders to avoid unnecessary scans. D1 counts rows read by the query engine toward usage even when those rows are filtered out of the result. Use `EXPLAIN QUERY PLAN` to verify index use on frequent or potentially expensive reads. [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) · [D1 indexing guidance](https://developers.cloudflare.com/d1/best-practices/use-indexes/)
 - Use class-based state machines in `#lib/state/*.svelte.ts` only for cross-route or app-wide state. Keep state local to the component otherwise.
 
 ---
