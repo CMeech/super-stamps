@@ -99,6 +99,16 @@ export function registerTwoFactorSettings(smoke: WorkerSmoke) {
     const settingsHtml = await settings.text();
     const remoteModule = settingsHtml.match(/\/remote=([^/"%]+)(?:\/|%2F)startTwoFactorSetup/)?.[1];
     check(remoteModule && settingsHtml.includes('Enable 2FA'));
+    const crossSiteSetup = await request(`/_app/remote/${remoteModule}/startTwoFactorSetup`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://other.example.invalid',
+        'x-sveltekit-pathname': securityPath,
+        'x-sveltekit-search': ''
+      },
+      body: new URLSearchParams()
+    });
+    check(crossSiteSetup.status === 403 && !(await readEnrollment()));
     const setup = await securityRemote(`${remoteModule}/startTwoFactorSetup`, new URLSearchParams());
     const key = readRemoteValues(setup).find((value) => typeof value === 'string' && /^[A-Z2-7]{52}$/i.test(value));
     check(typeof key === 'string');

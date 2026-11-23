@@ -8,7 +8,7 @@ export const Verification = sqliteTable('verification', {
     .$defaultFn(() => generateUUIDv7()),
   identifier: text().notNull(),
   value: text().notNull(),
-  expiresAt: integer().notNull(),
+  expiresAt: integer({ mode: 'timestamp_ms' }).notNull(),
   createdAt: integer({ mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),

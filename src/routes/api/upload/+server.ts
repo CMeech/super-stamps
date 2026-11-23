@@ -1,3 +1,5 @@
+import { PUBLIC_BASE_URL } from '$app/env/public';
+
 import type { RequestHandler } from '@sveltejs/kit';
 
 import { error } from '@sveltejs/kit';
@@ -8,7 +10,12 @@ import { requireTwoFactor } from '#lib/server/security.ts';
 import { prepareUpload } from '#lib/server/storage.ts';
 import { uploadRequestSchema } from '#lib/validations/files.ts';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
+  const origin = request.headers.get('origin');
+  if (origin !== url.origin || origin !== new URL(PUBLIC_BASE_URL).origin) {
+    error(403, 'Cross-site upload requests are forbidden');
+  }
+
   requireAuth();
   await requireTwoFactor();
 

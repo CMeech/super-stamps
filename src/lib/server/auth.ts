@@ -1,5 +1,4 @@
 import { BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$app/env/private';
-import { PUBLIC_BASE_URL } from '$app/env/public';
 
 import type { Database } from '#lib/server/database.ts';
 
@@ -144,7 +143,6 @@ export function createAuth(db: Database) {
       google: {
         clientId: GOOGLE_CLIENT_ID,
         clientSecret: GOOGLE_CLIENT_SECRET,
-        redirectUri: `${PUBLIC_BASE_URL}/auth/social/callback/google`,
         overrideUserInfoOnSignIn: false,
         mapProfileToUser: (profile) => {
           const image = getGoogleProfileImage(profile);

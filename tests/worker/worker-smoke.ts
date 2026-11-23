@@ -43,7 +43,7 @@ export function createClient(smoke: WorkerSmoke) {
     storeCookies = true
   ) {
     const headers = new Headers(options.headers);
-    headers.set('Origin', base);
+    if (!headers.has('Origin')) headers.set('Origin', base);
     if (cookie) headers.set('Cookie', cookie);
     const response = await smoke.harness.fetch(new URL(path, base), {
       ...options,

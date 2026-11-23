@@ -78,7 +78,14 @@ beforeAll(async () => {
     ...parseEnv(exampleEnv),
     PUBLIC_BASE_URL: base,
     BETTER_AUTH_URL: base,
-    BETTER_AUTH_SECRET: secret
+    BETTER_AUTH_SECRET: secret,
+    GOOGLE_CLIENT_ID: 'synthetic-google-client',
+    GOOGLE_CLIENT_SECRET: 'synthetic-google-secret',
+    R2_ACCOUNT_ID: '0'.repeat(32),
+    R2_ACCESS_KEY_ID: 'synthetic-r2-key',
+    R2_SECRET_ACCESS_KEY: 'synthetic-r2-secret',
+    PUBLIC_R2_BUCKET_NAME: 'synthetic-uploads',
+    PUBLIC_R2_BUCKET_URL: 'https://uploads.example.invalid'
   };
 
   smoke.stage = 'build the Cloudflare Worker';
