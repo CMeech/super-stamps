@@ -92,6 +92,19 @@ export function registerAuth(smoke: WorkerSmoke) {
     const secondDashboardVisit = await request('/dashboard');
     check(secondDashboardVisit.status === 200);
 
+    smoke.stage = 'verify report-only CSP and fresh nonces on uncached authenticated HTML';
+    const dashboardNonces = [];
+    for (const response of [firstDashboardVisit, secondDashboardVisit]) {
+      const policy = response.headers.get('content-security-policy-report-only');
+      check(!response.headers.has('content-security-policy'));
+      check(policy?.includes("frame-ancestors 'none'") && policy.includes("form-action 'self'"));
+      check(response.headers.get('cache-control') === 'private, no-store');
+      const nonce = policy?.match(/(?:^|; )script-src [^;]*'nonce-([^']+)'/)?.[1];
+      check(nonce && (await response.text()).includes(`<script nonce="${nonce}">`));
+      dashboardNonces.push(nonce);
+    }
+    check(dashboardNonces[0] !== dashboardNonces[1]);
+
     smoke.stage = 'verify sign-out and rejection of the original session cookie';
     const signOut = await logout();
     check(signOut.status === 303);

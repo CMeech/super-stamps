@@ -22,6 +22,24 @@ export default defineConfig({
     sveltekit({
       adapter: adapter(),
 
+      csp: {
+        mode: 'auto',
+        reportOnly: {
+          'default-src': ['none'],
+          'script-src': ['self'],
+          'style-src': ['self'],
+          'style-src-attr': ['unsafe-inline'],
+          'font-src': ['self'],
+          'img-src': ['self', 'data:', 'https://lh3.googleusercontent.com'],
+          'connect-src': ['self'],
+          'frame-ancestors': ['none'],
+          'base-uri': ['none'],
+          'form-action': ['self'],
+          // Reserve a group without registering an endpoint or transmitting report data.
+          'report-to': ['csp']
+        }
+      },
+
       experimental: {
         remoteFunctions: true
       },
