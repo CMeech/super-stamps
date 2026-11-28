@@ -47,7 +47,7 @@
 
 <AppHead {...page.data.metadata} url={page.url.href} />
 
-<ModeWatcher />
+<ModeWatcher disableHeadScriptInjection />
 
 <Toaster position="bottom-right" richColors />
 

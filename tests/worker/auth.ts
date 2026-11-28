@@ -99,15 +99,25 @@ export function registerAuth(smoke: WorkerSmoke) {
     const secondDashboardVisit = await request('/dashboard');
     check(secondDashboardVisit.status === 200);
 
-    smoke.stage = 'verify report-only CSP and fresh nonces on uncached authenticated HTML';
+    smoke.stage = 'verify both CSP headers and fresh nonces on uncached authenticated HTML';
     const dashboardNonces = [];
     for (const response of [firstDashboardVisit, secondDashboardVisit]) {
-      const policy = response.headers.get('content-security-policy-report-only');
-      check(!response.headers.has('content-security-policy'));
-      check(policy?.includes("frame-ancestors 'none'") && policy.includes("form-action 'self'"));
+      const enforced = response.headers.get('content-security-policy');
+      const reportOnly = response.headers.get('content-security-policy-report-only');
+      const uploadHost = `${'0'.repeat(32)}.r2.cloudflarestorage.com`;
+      for (const policy of [enforced, reportOnly]) {
+        check(policy);
+        check(policy.includes("frame-ancestors 'none'") && policy.includes("form-action 'self'"));
+        check(policy.includes('https://uploads.example.invalid'));
+        check(policy.includes(`https://${uploadHost} https://synthetic-uploads.${uploadHost}`));
+      }
       check(response.headers.get('cache-control') === 'private, no-store');
-      const nonce = policy?.match(/(?:^|; )script-src [^;]*'nonce-([^']+)'/)?.[1];
-      check(nonce && (await response.text()).includes(`<script nonce="${nonce}">`));
+      const nonce = enforced?.match(/(?:^|; )script-src [^;]*'nonce-([^']+)'/)?.[1];
+      const html = await response.text();
+      check(nonce && html.includes(`<script nonce="${nonce}">`));
+      check(reportOnly?.includes(`'nonce-${nonce}'`));
+      const initializer = html.match(/<script nonce="([^"]+)">[^<]*mode-watcher-mode/);
+      check(initializer?.[1] === nonce);
       dashboardNonces.push(nonce);
     }
     check(dashboardNonces[0] !== dashboardNonces[1]);

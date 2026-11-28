@@ -17,14 +17,15 @@ export function registerAssets(smoke: WorkerSmoke) {
     const font = await request('/fonts/Sora-VariableFont.ttf');
     expect(font.status).toBe(200);
     expect(font.headers.get('content-type')).toContain('font/ttf');
+    expect(font.headers.has('content-security-policy')).toBe(false);
     expect(font.headers.has('content-security-policy-report-only')).toBe(false);
     await font.arrayBuffer();
 
     const missing = await request('/missing-csp-smoke-page', { headers: { Accept: 'text/html' } });
     expect(missing.status).toBe(404);
     expect(missing.headers.get('content-type')).toContain('text/html');
+    expect(missing.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
     expect(missing.headers.get('content-security-policy-report-only')).toContain("frame-ancestors 'none'");
-    expect(missing.headers.has('content-security-policy')).toBe(false);
     await missing.text();
   });
 }

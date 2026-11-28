@@ -6,6 +6,7 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 
 import { svelteKitHandler } from 'better-auth/svelte-kit';
+import { createInitialModeExpression } from 'mode-watcher';
 
 import { createAuth } from '#lib/server/auth.ts';
 import { createDatabase } from '#lib/server/database.ts';
@@ -15,6 +16,7 @@ const r2AccountIdPattern = /^[a-f0-9]{32}$/i;
 const r2BucketHostLabelPattern = /^[a-z0-9-]+$/;
 const imageSourceDirectivePattern = /(^|; )img-src [^;]+/;
 const connectionSourceDirectivePattern = /(^|; )connect-src [^;]+/;
+const initialModeExpression = createInitialModeExpression();
 
 function getBucketImageOrigin(): string | undefined {
   if (!PUBLIC_R2_BUCKET_URL) return;
@@ -44,33 +46,38 @@ export const handle: Handle = async ({ event, resolve }) => {
     event.locals.user = null;
   }
 
-  const response = await svelteKitHandler({ event, resolve, auth, building });
+  const response = await svelteKitHandler({
+    event,
+    resolve: (event) =>
+      resolve(event, {
+        // Replcace the initializer with the the same nonce as SvelteKit's bootstrap.
+        transformPageChunk: ({ html }) => html.replace('/* mode-watcher-initializer */', () => initialModeExpression)
+      }),
+    auth,
+    building
+  });
   if (response.headers.get('content-type')?.split(';', 1)[0] !== 'text/html') return response;
 
   const headers = new Headers(response.headers);
   headers.set('cache-control', 'private, no-store');
 
-  const policy = headers.get('content-security-policy-report-only');
-  if (policy) {
-    let configuredPolicy = policy;
-    // white-list the R2 bucket URL for image downloading
-    const imageOrigin = getBucketImageOrigin();
-    if (imageOrigin) {
-      configuredPolicy = configuredPolicy.replace(
-        imageSourceDirectivePattern,
-        (directive) => `${directive} ${imageOrigin}`
-      );
-    }
+  const imageOrigin = getBucketImageOrigin();
+  const uploadHost =
+    r2AccountIdPattern.test(R2_ACCOUNT_ID) && r2BucketHostLabelPattern.test(PUBLIC_R2_BUCKET_NAME)
+      ? `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+      : undefined;
+  const uploadSources = uploadHost ? ` https://${uploadHost} https://${PUBLIC_R2_BUCKET_NAME}.${uploadHost}` : '';
 
-    // white-list the R2 account and URL for file uploads via connect-src
-    if (r2AccountIdPattern.test(R2_ACCOUNT_ID) && r2BucketHostLabelPattern.test(PUBLIC_R2_BUCKET_NAME)) {
-      const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
-      configuredPolicy = configuredPolicy.replace(
-        connectionSourceDirectivePattern,
-        (directive) => `${directive} https://${host} https://${PUBLIC_R2_BUCKET_NAME}.${host}`
-      );
+  for (const header of ['content-security-policy', 'content-security-policy-report-only']) {
+    let policy = headers.get(header);
+    if (!policy) continue;
+    if (imageOrigin) {
+      policy = policy.replace(imageSourceDirectivePattern, (directive) => `${directive} ${imageOrigin}`);
     }
-    headers.set('content-security-policy-report-only', configuredPolicy);
+    if (uploadSources) {
+      policy = policy.replace(connectionSourceDirectivePattern, (directive) => `${directive}${uploadSources}`);
+    }
+    headers.set(header, policy);
   }
 
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
