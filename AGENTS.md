@@ -42,6 +42,7 @@
 - Review suggestions and changes through the project's philosophy. Explain what they affect, why they are better or worse, and whether they still fit existing decisions.
 - Consolidate README and architecture updates at module closeout. During individual work items, edit those files only when explicitly requested. At closeout, document changes to behavior, architecture, commands, or project conventions.
 - Use the issue tracker for project history. Do not create, update, or carry forward changelog documents.
+- Record changes outside the initial plan in the relevant Plane work item description.
 
 ---
 
