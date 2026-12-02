@@ -5,7 +5,7 @@ import { checkRateLimit } from '#lib/server/rate-limit.ts';
 import { getSafeChallengeNext } from '#lib/server/security.ts';
 
 export async function GET({ url }: RequestEvent) {
-  await checkRateLimit();
+  await checkRateLimit('oauth-sign-in');
 
   const callbackURL = getSafeChallengeNext(url.searchParams.get('next'), '/dashboard');
 

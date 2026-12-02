@@ -27,7 +27,7 @@ function restartSignIn(result: twoFactor.TwoFactorChallengeResult): void {
 
 export const completeTotpChallenge = form(totpChallengeSchema, async ({ next, _code }, issue) => {
   const event = getRequestEvent();
-  await checkRateLimit(issue._code);
+  await checkRateLimit('two-factor-challenge', issue._code);
 
   const result = await twoFactor.verifyTotpChallenge(_code);
   restartSignIn(result);
@@ -47,7 +47,7 @@ export const completeTotpChallenge = form(totpChallengeSchema, async ({ next, _c
 
 export const completeRecoveryChallenge = form(recoveryChallengeSchema, async ({ next, _recoveryCode }, issue) => {
   const event = getRequestEvent();
-  await checkRateLimit(issue._recoveryCode);
+  await checkRateLimit('two-factor-challenge', issue._recoveryCode);
 
   const result = await twoFactor.verifyRecoveryChallenge(_recoveryCode);
   restartSignIn(result);
@@ -67,7 +67,7 @@ export const completeRecoveryChallenge = form(recoveryChallengeSchema, async ({ 
 
 export const completePasswordChallenge = form(passwordChallengeSchema, async ({ next, _password }, issue) => {
   const event = getRequestEvent();
-  await checkRateLimit(issue._password);
+  await checkRateLimit('password-challenge', issue._password);
 
   if ((await getChallengeMode()) !== 'password') {
     error(400, m.general.error);

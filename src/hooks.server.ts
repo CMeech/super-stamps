@@ -10,7 +10,7 @@ import { createInitialModeExpression } from 'mode-watcher';
 
 import { createAuth } from '#lib/server/auth.ts';
 import { createDatabase } from '#lib/server/database.ts';
-import { limitAuthRequest } from '#lib/server/rate-limit.ts';
+import { getAuthRateLimitOperation, limitAuthRequest, usesUserRateLimit } from '#lib/server/rate-limit.ts';
 
 const cspHostnamePattern = /^[a-z0-9.-]+$/;
 const r2AccountIdPattern = /^[a-f0-9]{32}$/i;
@@ -36,8 +36,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.db = db;
   event.locals.auth = auth;
 
-  if (!building && isAuthPath(event.url.href, auth.options)) {
-    const limited = await limitAuthRequest(event);
+  const isAuthRequest = !building && isAuthPath(event.url.href, auth.options);
+  const authOperation = isAuthRequest ? getAuthRateLimitOperation(event, auth.options.basePath) : undefined;
+  const limitByUser = authOperation && usesUserRateLimit(authOperation);
+  if (authOperation && !limitByUser) {
+    const limited = await limitAuthRequest(event, authOperation);
     if (limited) return limited;
   }
 
@@ -50,6 +53,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   } else {
     event.locals.session = null;
     event.locals.user = null;
+  }
+
+  if (authOperation && limitByUser) {
+    const limited = await limitAuthRequest(event, authOperation);
+    if (limited) return limited;
   }
 
   const response = await svelteKitHandler({

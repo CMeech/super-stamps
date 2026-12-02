@@ -19,7 +19,7 @@ import * as m from '#messages';
 
 export const login = form(loginSchema, async ({ email, _password, next }, issue) => {
   requireGuest();
-  await checkRateLimit(issue.email);
+  await checkRateLimit('login', issue.email);
 
   const redirectTo = getSafeChallengeNext(next, '/dashboard');
   const { api } = getAuth();
@@ -50,7 +50,7 @@ export const login = form(loginSchema, async ({ email, _password, next }, issue)
 
 export const createUser = form(createUserSchema, async ({ email, name, _password }, issue) => {
   requireGuest();
-  await checkRateLimit(issue.email);
+  await checkRateLimit('create-user', issue.email);
 
   try {
     await getAuth().api.signUpEmail({
@@ -83,7 +83,7 @@ export const createUser = form(createUserSchema, async ({ email, name, _password
 
 export const requestPasswordReset = form(requestPasswordResetSchema, async ({ email }, issue) => {
   requireGuest();
-  await checkRateLimit(issue.email);
+  await checkRateLimit('request-password-reset', issue.email);
 
   try {
     await getAuth().api.requestPasswordReset({
@@ -103,7 +103,7 @@ export const requestPasswordReset = form(requestPasswordResetSchema, async ({ em
 
 export const resetUserPassword = form(resetUserPasswordSchema, async ({ token, _password }, issue) => {
   requireGuest();
-  await checkRateLimit(issue.token);
+  await checkRateLimit('reset-password', issue.token);
 
   try {
     await getAuth().api.resetPassword({

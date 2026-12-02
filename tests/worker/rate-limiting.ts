@@ -5,7 +5,7 @@ import { it } from 'vitest';
 import { createAccount, createClient } from './worker-smoke.ts';
 
 export function registerRateLimiting(smoke: WorkerSmoke) {
-  it('shares the auth attempt limit across API requests and remote forms while allowing other clients', async () => {
+  it('shares the sign-in limit across transports while allowing other clients and operations', async () => {
     const check: WorkerSmoke['check'] = smoke.check;
     const { request, authRequest } = createClient(smoke);
     const account = createAccount(smoke.credentialMarkers);
@@ -43,6 +43,20 @@ export function registerRateLimiting(smoke: WorkerSmoke) {
       body: new URLSearchParams({ [email]: account.email, [password]: account.password })
     });
     check((await form.text()).includes('Too many attempts. Try again shortly.'));
+
+    smoke.stage = 'keep a different operation on the same binding available';
+    const verifyPassword = await authRequest('/api/auth/verify-password', credentials, client);
+    check(verifyPassword.status === 401);
+
+    smoke.stage = 'give password-reset requests their own five-attempt allowance';
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const reset = await request(`/api/auth/request-password-reset?attempt=${attempt}`, {
+        method: 'POST',
+        headers: { ...client, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: account.email })
+      });
+      check(reset.status === (attempt <= 5 ? 200 : 429));
+    }
 
     smoke.stage = 'keep the session read and another client available';
     const session = await request('/api/auth/get-session', { headers: client });

@@ -88,6 +88,7 @@ export function createAuth(db: Database) {
   return betterAuth({
     appName: config.app.name,
     baseURL: BETTER_AUTH_URL,
+    basePath: '/api/auth',
     secret: BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, {
       provider: 'sqlite',

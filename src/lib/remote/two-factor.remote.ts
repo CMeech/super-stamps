@@ -14,7 +14,7 @@ export const startTwoFactorSetup = form(async () => {
 });
 
 export const confirmTwoFactorSetup = form(confirmTwoFactorSetupSchema, async ({ _code }, issue) => {
-  await checkRateLimit(issue._code);
+  await checkRateLimit('confirm-two-factor-setup', issue._code);
 
   if (!(await twoFactor.confirmSetup(_code))) {
     invalid(issue._code(m.auth.twoFactor.invalidCode));
