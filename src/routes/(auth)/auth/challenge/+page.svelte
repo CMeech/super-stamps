@@ -6,7 +6,6 @@
   } from '#remote/challenge.remote.ts';
 
   import { useFormValidation } from '#lib/hooks/use-form-validation.svelte.ts';
-  import { useRateLimitCountdown } from '#lib/hooks/use-rate-limit-countdown.svelte.ts';
   import { useRemoteForm } from '#lib/hooks/use-remote-form.ts';
   import { passwordChallengeSchema, recoveryChallengeSchema, totpChallengeSchema } from '#lib/validations/auth.ts';
 
@@ -27,9 +26,6 @@
   const passwordForm = useRemoteForm(completePasswordChallenge, formKey, 'password').preflight(passwordChallengeSchema);
   const otpForm = useRemoteForm(completeTotpChallenge, formKey, 'otp').preflight(totpChallengeSchema);
   const recoveryForm = useRemoteForm(completeRecoveryChallenge, formKey, 'recovery').preflight(recoveryChallengeSchema);
-  const passwordErrors = useRateLimitCountdown(() => passwordForm.fields._password.issues());
-  const otpErrors = useRateLimitCountdown(() => otpForm.fields._code.issues());
-  const recoveryErrors = useRateLimitCountdown(() => recoveryForm.fields._recoveryCode.issues());
   const loginRedirect = $derived(`/login?${new URLSearchParams({ next: data.next }).toString()}`);
   const title = $derived.by(() => {
     if (data.method === 'totp' && challenge === 'recovery') return 'Enter recovery code';
@@ -64,7 +60,7 @@
             class="h-10 bg-background font-mono text-sm dark:bg-background"
             {...recoveryForm.fields._recoveryCode.as('text')}
           />
-          <Field.Error errors={recoveryErrors()} />
+          <Field.Error errors={recoveryForm.fields._recoveryCode.issues()} />
         </Field.Field>
 
         <button
@@ -90,7 +86,7 @@
           inputId="auth-challenge-code"
           bind:value={code}
           pending={!!otpForm.pending}
-          errors={otpErrors()}
+          errors={otpForm.fields._code.issues()}
         />
 
         <button
@@ -153,7 +149,7 @@
             class="h-10 bg-background text-sm dark:bg-background"
             {...passwordForm.fields._password.as('password')}
           />
-          <Field.Error errors={passwordErrors()} />
+          <Field.Error errors={passwordForm.fields._password.issues()} />
         </Field.Field>
 
         <button

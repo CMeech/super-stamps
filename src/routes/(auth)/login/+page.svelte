@@ -4,7 +4,6 @@
   import { login } from '#remote/auth.remote.ts';
 
   import { useFormValidation } from '#lib/hooks/use-form-validation.svelte.ts';
-  import { useRateLimitCountdown } from '#lib/hooks/use-rate-limit-countdown.svelte.ts';
   import { useRemoteForm } from '#lib/hooks/use-remote-form.ts';
   import { loginSchema } from '#lib/validations/auth.ts';
 
@@ -20,7 +19,6 @@
 
   const formKey = $props.id();
   const loginForm = useRemoteForm(login, formKey).preflight(loginSchema);
-  const emailErrors = useRateLimitCountdown(() => loginForm.fields.email.issues());
   const googleLoginQuery = $derived(new URLSearchParams({ next: data.next }).toString());
 
   let redirecting = $state(false);
@@ -45,7 +43,7 @@
         class="h-10 bg-background text-sm dark:bg-background"
         {...loginForm.fields.email.as('email')}
       />
-      <Field.Error errors={emailErrors()} />
+      <Field.Error errors={loginForm.fields.email.issues()} />
     </Field.Field>
 
     <Field.Field class="gap-1.5">

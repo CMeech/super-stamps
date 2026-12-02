@@ -21,7 +21,6 @@ export type {
   ChallengeConfig,
   ConfigSchema,
   PublicConfig,
-  RateLimitConfig,
   ThemeConfig,
   ThemeType,
   UiConfig,

@@ -6,7 +6,7 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: %s [assets|auth|two-factor-settings|two-factor-d1]\n' "$0" >&2
+    printf 'Usage: %s [assets|auth|two-factor-settings|two-factor-d1|rate-limiting]\n' "$0" >&2
     exit 2
 }
 # Accept at most one positional argument. Show usage if the count ($#) is higher.
@@ -16,7 +16,7 @@ usage() {
 # No arg is okay, just run ALL suites
 if (($# == 1)); then
     case "$1" in
-    assets | auth | two-factor-settings | two-factor-d1) ;;
+    assets | auth | two-factor-settings | two-factor-d1 | rate-limiting) ;;
     *) usage ;;
     esac
 fi

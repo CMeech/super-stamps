@@ -5,11 +5,12 @@ import type { Handle } from '@sveltejs/kit/hooks';
 
 import { building } from '$app/env';
 
-import { svelteKitHandler } from 'better-auth/svelte-kit';
+import { isAuthPath, svelteKitHandler } from 'better-auth/svelte-kit';
 import { createInitialModeExpression } from 'mode-watcher';
 
 import { createAuth } from '#lib/server/auth.ts';
 import { createDatabase } from '#lib/server/database.ts';
+import { limitAuthRequest } from '#lib/server/rate-limit.ts';
 
 const cspHostnamePattern = /^[a-z0-9.-]+$/;
 const r2AccountIdPattern = /^[a-f0-9]{32}$/i;
@@ -34,6 +35,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   const auth = createAuth(db);
   event.locals.db = db;
   event.locals.auth = auth;
+
+  if (!building && isAuthPath(event.url.href, auth.options)) {
+    const limited = await limitAuthRequest(event);
+    if (limited) return limited;
+  }
 
   const session = await auth.api.getSession({
     headers: event.request.headers

@@ -103,6 +103,7 @@ export const requestPasswordReset = form(requestPasswordResetSchema, async ({ em
 
 export const resetUserPassword = form(resetUserPasswordSchema, async ({ token, _password }, issue) => {
   requireGuest();
+  await checkRateLimit(issue.token);
 
   try {
     await getAuth().api.resetPassword({

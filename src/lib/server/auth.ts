@@ -116,6 +116,7 @@ export function createAuth(db: Database) {
         generateId: false
       }
     },
+    rateLimit: { enabled: false },
     session: {
       expiresIn: config.auth.session.expiresIn
     },

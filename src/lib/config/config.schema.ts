@@ -1,5 +1,3 @@
-import type { Rate } from 'sveltekit-rate-limiter/server';
-
 export type AppConfig = {
   description: string;
   name: string;
@@ -12,11 +10,6 @@ export type AuthConfig = {
 export type AuthSessionConfig = {
   cookiePrefix: string;
   expiresIn: number;
-};
-
-export type RateLimitConfig = {
-  perIp: Rate;
-  perIpAndUserAgent: Rate;
 };
 
 export type ChallengeConfig = {
@@ -67,7 +60,6 @@ export type ConfigSchema = PublicConfig & {
   };
   security: {
     challenge: ChallengeConfig;
-    rateLimit: RateLimitConfig;
   };
   upload: UploadConfig & {
     signing: UploadSigningConfig;
