@@ -19,6 +19,7 @@
 ## Critical rules
 
 - Use Svelte 5 runes syntax (`$props`, `$state`, `$derived`, `$effect`).
+- For every new HTML or Svelte page, consider whether server-side rendering (`ssr`), client-side rendering (`csr`), or build-time prerendering (`prerender`) is needed. Prerender pages whose HTML can be generated at build time to avoid rendering them on every request.
 - Use the subpath imports in `package.json`. Include file extensions for wildcard imports and `index.ts` for directory imports.
 - Declare environment variables in `src/env.ts` and import them from `$app/env/private` or `$app/env/public`.
 - Use explicit TypeScript types at shared API and database boundaries. Use inference for local values, route `load` functions, and route `$props()` data and children.
