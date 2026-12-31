@@ -1,6 +1,7 @@
 declare global {
   namespace App {
     interface Locals {
+      locale: import('#lib/config/messages/locale.ts').Locale;
       db: import('#lib/server/database.ts').Database;
       auth: import('#lib/server/auth.ts').Auth;
       user: import('#lib/server/auth.ts').User | null;

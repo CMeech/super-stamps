@@ -1,4 +1,4 @@
-import { form } from '$app/server';
+import { form, getRequestEvent } from '$app/server';
 
 import { error, invalid, redirect } from '@sveltejs/kit';
 import { APIError as BetterAuthAPIError } from 'better-auth/api';
@@ -20,6 +20,7 @@ import * as m from '#messages';
 export const login = form(loginSchema, async ({ email, _password, next }, issue) => {
   requireGuest();
   await checkRateLimit('login', issue.email);
+  const { locale } = getRequestEvent().locals;
 
   const redirectTo = getSafeChallengeNext(next, '/dashboard');
   const { api } = getAuth();
@@ -35,7 +36,7 @@ export const login = form(loginSchema, async ({ email, _password, next }, issue)
   } catch (err) {
     if (err instanceof BetterAuthAPIError) {
       if (err.body?.code === 'INVALID_EMAIL_OR_PASSWORD') {
-        invalid(issue.email(m.auth.login.error));
+        invalid(issue.email(m.translate(locale, 'auth.login.error')));
       }
     }
     error(500, m.general.error);
@@ -45,7 +46,7 @@ export const login = form(loginSchema, async ({ email, _password, next }, issue)
     redirect(303, `/auth/challenge?${new URLSearchParams({ next: redirectTo }).toString()}`);
   }
 
-  flashAndRedirect(redirectTo, 'success', m.auth.login.success);
+  flashAndRedirect(redirectTo, 'success', m.translate(locale, 'auth.login.success'));
 });
 
 export const createUser = form(createUserSchema, async ({ email, name, _password }, issue) => {

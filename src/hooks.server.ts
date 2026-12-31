@@ -8,6 +8,7 @@ import { building } from '$app/env';
 import { isAuthPath, svelteKitHandler } from 'better-auth/svelte-kit';
 import { createInitialModeExpression } from 'mode-watcher';
 
+import { localeCookie, resolveLocale } from '#lib/config/messages/locale.ts';
 import { createAuth } from '#lib/server/auth.ts';
 import { createDatabase } from '#lib/server/database.ts';
 import { getAuthRateLimitOperation, limitAuthRequest, usesUserRateLimit } from '#lib/server/rate-limit.ts';
@@ -31,6 +32,9 @@ function getBucketImageOrigin(): string | undefined {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const locale = resolveLocale(event.cookies.get(localeCookie), event.request.headers.get('accept-language'));
+  event.locals.locale = locale;
+
   const db = createDatabase();
   const auth = createAuth(db);
   event.locals.db = db;
@@ -65,7 +69,10 @@ export const handle: Handle = async ({ event, resolve }) => {
     resolve: (event) =>
       resolve(event, {
         // Replcace the initializer with the the same nonce as SvelteKit's bootstrap.
-        transformPageChunk: ({ html }) => html.replace('/* mode-watcher-initializer */', () => initialModeExpression)
+        transformPageChunk: ({ html }) =>
+          html
+            .replace('<html lang="en-CA">', `<html lang="${locale}">`)
+            .replace('/* mode-watcher-initializer */', () => initialModeExpression)
       }),
     auth,
     building
