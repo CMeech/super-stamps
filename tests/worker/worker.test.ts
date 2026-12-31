@@ -10,6 +10,7 @@ import { createTestHarness } from 'wrangler';
 
 import { registerAssets } from './assets.ts';
 import { registerAuth } from './auth.ts';
+import { registerLocale } from './locale.ts';
 import { registerRateLimiting } from './rate-limiting.ts';
 import { registerTwoFactorD1 } from './two-factor-d1.ts';
 import { registerTwoFactorSettings } from './two-factor-settings.ts';
@@ -17,6 +18,7 @@ import { registerTwoFactorSettings } from './two-factor-settings.ts';
 const suites = {
   assets: registerAssets,
   auth: registerAuth,
+  locale: registerLocale,
   'two-factor-settings': registerTwoFactorSettings,
   'two-factor-d1': registerTwoFactorD1,
   'rate-limiting': registerRateLimiting

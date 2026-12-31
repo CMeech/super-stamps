@@ -6,18 +6,23 @@
   import { getFlash } from 'sveltekit-flash-message/client';
 
   import AppHead from '#components/app-head.svelte';
+  import LanguageSwitch from '#components/language-switch.svelte';
   import { Toaster } from '#components/ui/sonner/index.ts';
 
   import { config } from '#config';
 
   import '../styles/app.css';
 
-  let { children } = $props();
+  let { data, children } = $props();
 
   const flash = getFlash(page, {
     clearOnNavigate: true,
     clearAfterMs: config.ui.flashClearAfterMs,
     clearArray: true
+  });
+
+  $effect(() => {
+    document.documentElement.lang = data.locale;
   });
 
   $effect(() => {
@@ -54,3 +59,7 @@
 <main>
   {@render children?.()}
 </main>
+
+<footer class="flex justify-center px-4 py-2">
+  <LanguageSwitch locale={data.locale} returnTo={page.url.pathname + page.url.search} />
+</footer>
